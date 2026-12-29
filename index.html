@@ -44,12 +44,12 @@
         <canvas id="view" tabindex="0" role="img" aria-label="배경화면 미리보기. 요소를 고른 뒤 방향키로 옮길 수 있어요."></canvas>
         <div class="lock" id="lock" aria-hidden="true"><div class="lk-date"></div><div class="lk-time">9:41</div><i class="l"></i><i class="r"></i></div>
         <div class="snap" id="snap" hidden></div>
-        <div class="sel" id="sel" hidden><i id="handle"></i></div>
+        <div class="sel" id="sel" hidden><i id="handle"></i><i id="rot"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15"/></svg></i></div>
       </div>
       <canvas id="ringOnly" aria-hidden="true"></canvas>
     </div>
     <div class="penbar" id="penbar" hidden></div>
-    <p class="hint wide2" id="stageHint">끌어서 옮기고, 동그란 손잡이나 두 손가락으로 크기를 바꿔요.</p>
+    <p class="hint wide2" id="stageHint">끌어서 옮겨요. 파란 점을 끌면 크기가, 회전 화살표를 끌면 기울기가 바뀌어요.</p>
   </section>
 
   <div class="panel">
@@ -78,7 +78,6 @@
           <label class="f">할 일<input id="task" maxlength="14" placeholder="예: 수학 문제집 풀기" autocomplete="off" enterkeyhint="done"></label>
           <div class="chips" id="quick" aria-label="자주 쓰는 할 일"></div>
           <div class="f"><span>색</span><div class="sw" id="colors"></div></div>
-          <label class="f">종류 <small>'하루 돌아보기'에서 시간을 더할 때 써요</small><select id="cat"></select></label>
           <p class="msg" id="formMsg" role="alert" hidden></p>
           <div class="row">
             <button class="btn main" id="add">계획 넣기</button>
@@ -94,7 +93,6 @@
         <div id="samples" class="samples"></div>
         <button class="link" id="copyPlan" hidden></button>
       </div>
-      <div class="block" id="look" hidden></div>
       <button class="btn main full" data-go="2">꾸미러 가기</button>
     </section>
 
@@ -103,7 +101,7 @@
       <div class="block" id="props" hidden></div>
       <div class="block">
         <h2>화면에 있는 것</h2>
-        <p class="note">위에 있을수록 앞에 보여요. 이름을 누르면 고를 수 있어요.</p>
+        <p class="note">위에 있을수록 앞에 보여요. 오른쪽 손잡이를 끌어서 순서를 바꿔요.</p>
         <ul class="layers" id="layers"></ul>
         <h3>더 넣기</h3>
         <div class="chips" id="adders"></div>
@@ -111,14 +109,13 @@
         <input type="file" id="file" accept="image/*" hidden>
         <p class="note">내 사진이나 인터넷에서 찾아 사진첩에 저장한 이미지를 '사진 스티커'로 넣어요. 여러 장을 한 번에 골라도 돼요. 컴퓨터에서는 복사해서 붙여넣어도 돼요. 다른 사람이 만든 이미지는 나만 쓰는 배경화면에만 써요.</p>
       </div>
-      <div class="block"><h2>테마</h2><div class="themes" id="themes"></div></div>
-      <div class="block"><h2>글꼴</h2><div class="fonts" id="fonts"></div></div>
       <div class="block"><h2>배경</h2>
         <div class="seg" id="bgType" role="group" aria-label="배경 종류"></div>
+        <div class="themes" id="themes"></div>
         <div id="bgOpt"></div>
       </div>
-      <div class="block"><h2>자리 한 번에 잡기</h2><div class="chips" id="layouts"></div>
-        <h3>휴대폰 크기</h3><select id="size" aria-label="휴대폰 크기"></select></div>
+      <div class="block"><h2>글꼴</h2><div class="fonts" id="fonts"></div></div>
+      <div class="block"><h2>휴대폰 크기</h2><select id="size" aria-label="휴대폰 크기"></select></div>
       <button class="btn main full" data-go="3">저장하러 가기</button>
     </section>
 

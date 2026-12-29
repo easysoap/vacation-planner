@@ -22,11 +22,10 @@ function textOf(s,el){
  if(el.type==='title')return el.text??`${s.name?s.name+'의 ':'나의 '}${s.season==='summer'?'여름':'겨울'}방학`;
  if(el.type==='period'){const f=d=>{const[,m,x]=d.split('-');return `${+m}월 ${+x}일`};return s.from&&s.to?`${f(s.from)} ~ ${f(s.to)}`:s.from?`${f(s.from)}부터`:s.to?`${f(s.to)}까지`:''}
  if(el.type==='goal')return s.goal.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join('\n');
- if(el.type==='list')return sorted(planOf(s,s.tab)).map(i=>`${clock(i.s)}  ${i.t}`).join('\n');
  return el.text||'';
 }
 const sorted=p=>[...p].sort((a,b)=>a.s-b.s);
-const isText=el=>['title','period','goal','text','list'].includes(el.type);
+const isText=el=>['title','period','goal','text'].includes(el.type);
 function wrap(font,text,px,max){
  const out=[];
  for(const ln of text.split('\n')){let cur='';for(const ch of chars(ln)){if(cur&&tw(font,cur+ch,px)>max){const sp=cur.lastIndexOf(' ');if(sp>0&&ch!==' '){out.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{out.push(cur);cur=ch===' '?'':ch}}else cur+=ch}out.push(cur)}
@@ -118,13 +117,13 @@ function boundsOf(s,el){
  return{x0:-w/2,y0:-h/2,x1:w/2,y1:h/2};
 }
 function drawText(c,s,el){
- const b=textBox(s,el),T=themeOf(s),pl=plateOf(s,el),al=el.align||(el.type==='list'?'left':'center');
+ const b=textBox(s,el),T=themeOf(s),pl=plateOf(s,el),al=el.align||'center',pc=el.pc?colorOf(s,el.pc):null;
  if(!b.lines.join(''))return;
  c.save();c.translate(el.x,el.y);c.rotate(el.rot||0);
- let col=el.color?colorOf(s,el.color):pl==='box'?inkOn(T.ring):inkOf(s);
- if(pl==='box'){const p=el.size*.6;c.beginPath();rr(c,-b.w/2-p,-b.h/2-p*.6,b.w+2*p,b.h+p*1.2,el.size*.45);c.fillStyle=T.ring+'ee';c.fill()}
+ let col=el.color?colorOf(s,el.color):pl==='box'?inkOn(pc||T.ring):inkOf(s);
+ if(pl==='box'){const p=el.size*.6;c.beginPath();rr(c,-b.w/2-p,-b.h/2-p*.6,b.w+2*p,b.h+p*1.2,el.size*.45);c.fillStyle=pc||T.ring+'ee';c.fill()}
  c.font=fstr(b.font,el.size);c.textBaseline='middle';c.textAlign=al;const x=al==='left'?-b.w/2:al==='right'?b.w/2:0;
- b.lines.forEach((l,i)=>{const y=(i-(b.lines.length-1)/2)*b.lh+el.size*.04;if(pl==='line'){c.lineJoin='round';c.lineWidth=el.size*.22;c.strokeStyle=lum(col)>.35?'#10131cd9':'#ffffffe6';c.strokeText(l,x,y)}c.fillStyle=col;c.fillText(l,x,y)});
+ b.lines.forEach((l,i)=>{const y=(i-(b.lines.length-1)/2)*b.lh+el.size*.04;if(pl==='line'){c.lineJoin='round';c.lineWidth=el.size*.22;c.strokeStyle=pc||(lum(col)>.35?'#10131cd9':'#ffffffe6');c.strokeText(l,x,y)}c.fillStyle=col;c.fillText(l,x,y)});
  c.restore();
 }
 const CUT=['circle','heart','star'],edge=el=>el.border&&el.shape!=='frame'?el.w*.045:0;

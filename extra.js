@@ -1,33 +1,4 @@
 'use strict';
-/* ---- 하루 돌아보기 ---- */
-const CATS=[['sleep','잠'],['eat','식사'],['study','공부·독서'],['move','운동'],['screen','화면 보기'],['rest','쉬기·놀기'],['life','씻기·생활'],['etc','그 밖의 일']];
-const CATW=[
- ['sleep',/(^|\s|낮|늦|꿀)잠($|\s|자|들)|취침|수면/],['rest',/보드 ?게임/],
- ['move',/운동|축구|농구|야구|수영|태권|줄넘기|자전거|산책|달리기|배드민턴|탁구|스트레칭|요가|헬스|체육|스케이트|스키|발레|댄스|춤|등산|조깅|훈련/],
- ['study',/공부|숙제|학원|독서|책|수학|영어|국어|과학|사회|코딩|문제집|학습|과외|한자|단어|일기|복습|예습|인강|논술|수업/],
- ['screen',/게임|유튜브|영상|TV|티비|텔레비전|영화|핸드폰|휴대폰|스마트폰|컴퓨터|넷플|틱톡|인스타|웹툰|애니/i],
- ['eat',/식사|밥|간식|점심|급식|^아침$|^저녁$/],
- ['rest',/휴식|쉬|놀|친구|가족|취미|자유|음악|그림|악기|피아노|기타|만들기|여행|수다/],
- ['life',/씻|샤워|세수|양치|목욕|준비|정리|청소|설거지|집안일|빨래|기상|이동|심부름/]];
-const guess=t=>(CATW.find(([,r])=>r.test(t))||['etc'])[0];
-const catOf=i=>i.g||guess(i.t);
-function lookBack(p){
- const sum={};p.forEach(i=>{const c=catOf(i);sum[c]=(sum[c]||0)+len(i)});
- const total=Object.values(sum).reduce((a,b)=>a+b,0),q=[],v=c=>sum[c]||0;
- if(total>=1080){ // 18시간 넘게 채웠을 때만 물어봐요
-  let run=0,best=0,end=-1;for(const i of sorted(p)){if(catOf(i)==='study'){run=(i.s===end?run:0)+len(i);end=i.s+len(i);best=Math.max(best,run)}}
-  if(!v('sleep'))q.push('잠자는 시간이 안 보여요. 몇 시에 자고 몇 시에 일어날까요?');
-  else if(v('sleep')<480)q.push(`잠자는 시간이 ${dur(v('sleep'))}이에요. 다음 날 개운하게 일어날 수 있을까요?`);
-  if(!v('rest')&&!v('screen'))q.push('쉬거나 노는 시간이 없어요. 며칠 동안 계속 지킬 수 있을까요?');
-  if(v('study')>=480)q.push(`공부가 ${dur(v('study'))}이에요. 방학 내내 지킬 수 있는 만큼인가요?`);
-  else if(best>=180)q.push(`공부가 ${dur(best)} 동안 쉬지 않고 이어져요. 중간에 쉬는 시간을 넣어 볼까요?`);
-  if(v('screen')>=180)q.push(`화면 보는 시간이 ${dur(v('screen'))}이에요. 이 가운데 다른 일로 바꾸고 싶은 시간이 있나요?`);
-  if(!v('move'))q.push('몸을 움직이는 시간이 없어요. 짧은 산책이라도 넣어 볼까요?');
-  if(!q.length)q.push('여러 가지 일이 골고루 들어 있어요. 가장 기대되는 시간은 언제인가요?');
- }
- return{rows:CATS.filter(([c])=>sum[c]).map(([c,n])=>[n,sum[c]]).sort((a,b)=>b[1]-a[1]),q:q.slice(0,3)};
-}
-
 /* ---- 실천 체크표 ---- */
 const day=d=>{const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x)};
 const MAXDAYS=100;
@@ -78,8 +49,11 @@ function photoColors(img){
 }
 
 /* ---- 손그림 ---- */
+const grains={};
+function grain(col,n){const k=col+n;if(grains[k])return grains[k];const t=document.createElement('canvas');t.width=t.height=160;const c=t.getContext('2d'),r=rnd(n?911:37);c.fillStyle=col;for(let y=0;y<160;y+=2)for(let x=0;x<160;x+=2){const v=r();if(v<(n?.42:.8)){c.globalAlpha=n?.55:.45+r()*.55;c.fillRect(x,y,2,2)}}return grains[k]=c.createPattern(t,'repeat')}
 function strokePath(c,s,ox=0,oy=0){
- const p=s.p;c.save();c.globalAlpha=s.a||1;c.strokeStyle=c.fillStyle=s.c;c.lineWidth=s.w;c.lineCap=c.lineJoin='round';c.beginPath();
+ if(s.t==='pencil'){strokePath(c,{...s,t:0,f:grain(s.c,1)},ox,oy);strokePath(c,{...s,t:0,w:s.w*.66,f:grain(s.c,0)},ox,oy);return}
+ const p=s.p;c.save();c.globalAlpha=s.a||1;c.strokeStyle=c.fillStyle=s.f||s.c;c.lineWidth=s.w;c.lineCap=c.lineJoin='round';c.beginPath();
  if(p.length<4){c.arc(p[0]-ox,p[1]-oy,s.w/2,0,7);c.fill()}
  else{c.moveTo(p[0]-ox,p[1]-oy);for(let i=2;i<p.length-2;i+=2)c.quadraticCurveTo(p[i]-ox,p[i+1]-oy,(p[i]+p[i+2])/2-ox,(p[i+1]+p[i+3])/2-oy);c.lineTo(p[p.length-2]-ox,p[p.length-1]-oy);c.stroke()}
  c.restore();
