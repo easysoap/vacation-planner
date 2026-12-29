@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>방학 계획 공작소</title>
+<meta name="description" content="하루 계획을 입력하면 원 모양 방학 계획표가 그려져요. 내 휴대폰 배경화면으로 꾸며서 저장해요.">
+<meta property="og:title" content="방학 계획 공작소">
+<meta property="og:description" content="내 하루 계획표를 휴대폰 배경화면으로 만들어요.">
+<meta name="theme-color" content="#17324d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2317324d'/%3E%3Cpath d='M16 16V3a13 13 0 0 1 11.3 19.5z' fill='%23ffc83d'/%3E%3Cpath d='M16 16l11.3 6.5A13 13 0 0 1 6 24.300z' fill='%23f0532d'/%3E%3Ccircle cx='16' cy='16' r='4.500' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-step="1">
+<header class="top">
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M16 16V3a13 13 0 0 1 11.3 19.5z" fill="#ffc83d"/><path d="M16 16l11.3 6.5A13 13 0 0 1 6 24.300z" fill="#f0532d"/><circle cx="16" cy="16" r="4.500" fill="#17324d"/></svg><span>방학 계획 공작소</span></h1>
+  <nav class="steps" aria-label="만드는 순서">
+    <button data-go="1"><b>1</b>계획 쓰기</button>
+    <button data-go="2"><b>2</b>꾸미기</button>
+    <button data-go="3"><b>3</b>저장하기</button>
+  </nav>
+  <div class="hist">
+    <button id="undo" aria-label="되돌리기" title="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12"  transform="translate(0 -3)"/></svg></button>
+    <button id="redo" aria-label="다시 하기" title="다시 하기"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0 0 12" transform="translate(0 -3)"/></svg></button>
+  </div>
+</header>
+
+<div id="inapp" class="inapp" hidden>
+  <span>지금 앱 안에서 열려 있어서 저장이 안 될 수 있어요. 사파리나 크롬에서 열어 주세요.</span>
+  <a id="openExternal" hidden>다른 브라우저로 열기</a>
+</div>
+
+<main>
+  <section class="stage" aria-label="미리보기">
+    <div class="stagebar">
+      <div class="seg" id="planTabsStage" role="group" aria-label="보여 줄 계획표"></div>
+      <label class="tog wide2"><input type="checkbox" id="clock"><span>잠금화면 시계 보기</span></label>
+      <button class="mini only-m wide2" id="big">크게 보기</button>
+    </div>
+    <div class="fit" id="fit">
+      <div class="phone" id="phone">
+        <canvas id="view" tabindex="0" role="img" aria-label="배경화면 미리보기. 요소를 고른 뒤 방향키로 옮길 수 있어요."></canvas>
+        <div class="lock" id="lock" aria-hidden="true"><div class="lk-date"></div><div class="lk-time">9:41</div><i class="l"></i><i class="r"></i></div>
+        <div class="snap" id="snap" hidden></div>
+        <div class="sel" id="sel" hidden><i id="handle"></i></div>
+      </div>
+      <canvas id="ringOnly" aria-hidden="true"></canvas>
+    </div>
+    <div class="penbar" id="penbar" hidden></div>
+    <p class="hint wide2" id="stageHint">끌어서 옮기고, 동그란 손잡이나 두 손가락으로 크기를 바꿔요.</p>
+  </section>
+
+  <div class="panel">
+    <!-- 1 -->
+    <section class="page" data-page="1">
+      <div class="block">
+        <h2>나의 방학</h2>
+        <div class="grid2">
+          <label class="f">이름<input id="name" maxlength="12" placeholder="예: 하늘" autocomplete="off"></label>
+          <div class="f">방학<div class="seg" id="season" role="group" aria-label="방학 종류"></div></div>
+          <label class="f">시작하는 날<input type="date" id="from"></label>
+          <label class="f">끝나는 날<input type="date" id="to"></label>
+        </div>
+        <label class="f">방학 목표 <small>한 줄에 하나씩, 세 줄까지</small><textarea id="goal" rows="2" maxlength="90" placeholder="예: 책 5권 읽기"></textarea></label>
+      </div>
+
+      <div class="block">
+        <div class="row between"><h2>하루 계획</h2>
+          <label class="tog"><input type="checkbox" id="two"><span>평일·주말 따로</span></label></div>
+        <div class="seg" id="planTabs" role="group" aria-label="쓰고 있는 계획표"></div>
+        <form id="form" class="form">
+          <div class="times">
+            <div class="f"><span id="ls">시작</span><div class="tm"><select id="sh" aria-label="시작하는 시"></select><select id="sm" aria-label="시작하는 분"></select></div></div>
+            <div class="f"><span>끝</span><div class="tm"><select id="eh" aria-label="끝나는 시"></select><select id="em" aria-label="끝나는 분"></select></div></div>
+          </div>
+          <label class="f">할 일<input id="task" maxlength="14" placeholder="예: 수학 문제집 풀기" autocomplete="off" enterkeyhint="done"></label>
+          <div class="chips" id="quick" aria-label="자주 쓰는 할 일"></div>
+          <div class="f"><span>색</span><div class="sw" id="colors"></div></div>
+          <label class="f">종류 <small>'하루 돌아보기'에서 시간을 더할 때 써요</small><select id="cat"></select></label>
+          <p class="msg" id="formMsg" role="alert" hidden></p>
+          <div class="row">
+            <button class="btn main" id="add">계획 넣기</button>
+            <button class="btn" type="button" id="cancelEdit" hidden>고치기 취소</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="block">
+        <div class="row between"><h2 id="listTitle">내 계획</h2><button class="link" id="clearPlan">비우기</button></div>
+        <ul id="list" class="list"></ul>
+        <div id="gaps"></div>
+        <div id="samples" class="samples"></div>
+        <button class="link" id="copyPlan" hidden></button>
+      </div>
+      <div class="block" id="look" hidden></div>
+      <button class="btn main full" data-go="2">꾸미러 가기</button>
+    </section>
+
+    <!-- 2 -->
+    <section class="page" data-page="2">
+      <div class="block" id="props" hidden></div>
+      <div class="block">
+        <h2>화면에 있는 것</h2>
+        <p class="note">위에 있을수록 앞에 보여요. 이름을 누르면 고를 수 있어요.</p>
+        <ul class="layers" id="layers"></ul>
+        <h3>더 넣기</h3>
+        <div class="chips" id="adders"></div>
+        <div id="emojiBox" class="emoji" hidden></div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <p class="note">내 사진이나 인터넷에서 찾아 사진첩에 저장한 이미지를 '사진 스티커'로 넣어요. 여러 장을 한 번에 골라도 돼요. 컴퓨터에서는 복사해서 붙여넣어도 돼요. 다른 사람이 만든 이미지는 나만 쓰는 배경화면에만 써요.</p>
+      </div>
+      <div class="block"><h2>테마</h2><div class="themes" id="themes"></div></div>
+      <div class="block"><h2>글꼴</h2><div class="fonts" id="fonts"></div></div>
+      <div class="block"><h2>배경</h2>
+        <div class="seg" id="bgType" role="group" aria-label="배경 종류"></div>
+        <div id="bgOpt"></div>
+      </div>
+      <div class="block"><h2>자리 한 번에 잡기</h2><div class="chips" id="layouts"></div>
+        <h3>휴대폰 크기</h3><select id="size" aria-label="휴대폰 크기"></select></div>
+      <button class="btn main full" data-go="3">저장하러 가기</button>
+    </section>
+
+    <!-- 3 -->
+    <section class="page" data-page="3">
+      <div class="block"><h2>저장하기 전에 확인해요</h2><ul class="check" id="check"></ul></div>
+      <div class="block">
+        <h2>배경화면 이미지</h2>
+        <p class="note" id="sizeNote"></p>
+        <div class="col" id="imgBtns"></div>
+      </div>
+      <div class="block">
+        <h2>제출·인쇄용 PDF</h2>
+        <p class="note" id="pdfNote"></p>
+        <label class="tog"><input type="checkbox" id="track"><span>방학 실천 체크표도 넣기</span></label>
+        <p class="msg" id="trackMsg" hidden></p>
+        <button class="btn full" id="pdf">PDF 저장</button>
+      </div>
+      <div class="block">
+        <h2>배경화면으로 바꾸는 방법</h2>
+        <p><b>아이폰</b><br>사진 앱에서 이미지를 열고, 공유 버튼을 누른 뒤 '배경화면으로 사용'을 골라요.</p>
+        <p><b>갤럭시</b><br>갤러리에서 이미지를 열고, 더보기(점 세 개)를 누른 뒤 '배경화면으로 설정'을 골라요.</p>
+      </div>
+      <div class="block">
+        <h2>함께 쓰는 기기라면</h2>
+        <p class="note">쓴 내용과 사진은 인터넷으로 보내지 않고 이 기기에만 남아요. 다 만들었으면 지워 주세요.</p>
+        <button class="btn danger full" id="wipe">모두 지우고 처음부터</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="saveDlg"><div class="dlg">
+  <h2 id="saveTitle">이미지가 완성됐어요</h2>
+  <img id="saveImg" alt="완성한 배경화면">
+  <p class="note" id="saveNote">버튼이 안 되면 위 이미지를 길게 눌러 저장해요.</p>
+  <div class="col"><button class="btn main full" id="shareBtn">사진첩에 저장하거나 공유하기</button><a class="btn full" id="dlBtn">파일로 내려받기</a><button class="btn plain full" data-close>닫기</button></div>
+</div></dialog>
+<dialog id="askDlg"><div class="dlg"><p id="askText"></p><div class="row"><button class="btn danger" id="askOk"></button><button class="btn" data-close>그만두기</button></div></div></dialog>
+<div id="toast" class="toast" role="status" hidden><span></span><button hidden>되돌리기</button></div>
+<noscript>자바스크립트를 켜야 쓸 수 있어요.</noscript>
+<script src="themes.js"></script>
+<script src="draw.js"></script>
+<script src="extra.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
